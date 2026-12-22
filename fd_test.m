@@ -5,40 +5,55 @@ profile on
 d=1.0; %regularization parameter
 
 
-% T=20.00;
-T = 0.1;
+T=20.00;
+% T = 0.1;
 dt=1e-3;
 Nt=ceil(T/dt);
-ppfac=-1.0; % pusher = 1, puller = -1.0
-
-
-q0=4*pi*ppfac; % stresslet strength
-U=1.0; %self swimming velocity;
-b0=-2*pi*d^3*U; %dipole
-Cr=-1;
-r0=6*pi; % rotlet
-kappa=1.e3; %steric force strength
-tol=1*d; %tolerance for when steric force is active
-
 nstore=100;
 t=0.0;
 
-Nfd=8; %number of force doublet swimmers in a line
-x_grid=linspace(-(Nfd-1)/2*2*tol,(Nfd-1)/2*2*tol,Nfd);
+% Reference parameters:
+ppfac=1.0; % pusher = 1, puller = -1.0
+q0=4*pi*ppfac; % stresslet strength
+U=1.0; %self swimming velocity;
+tol=1*d; %tolerance for when steric force is active
+Cr=0;
+r0=2*pi; % rotlet
 
-[X,Y,Z]=meshgrid(x_grid,x_grid, x_grid);
-% [X,Y,Z]=meshgrid(x_grid,x_grid,x_grid);
+b0=-2*pi*d^3*U; %dipole
+kappa=1.e3; %steric force strength
+
+%=== cube
+% Nfd=8; %number of force doublet swimmers in a line
+% x_grid=linspace(-(Nfd-1)/2*2*tol,(Nfd-1)/2*2*tol,Nfd);
+% [X,Y,Z]=meshgrid(x_grid,x_grid, x_grid);
+%=== ball
+Nfd=3;
+N_list = round(2*pi*(1:Nfd).^2 - 0.5); % gives roughly 8^3 points
+[X,Y,Z]=FibonacciBall(N_list);
+
 x_list=[ X(:) Y(:) Z(:)];
 
-
-% All pointing the same way
-% beta_fd=[ones(size(X(:))) zeros(size(X(:)))  zeros(size(X(:)))];
-%
-%Setting random orientation
-theta=2*pi*rand(size(X(:)));
-cosphi=rand(size(X(:)))*2-1;
-phi=acos(cosphi);
-beta_list=[ sin(phi).*cos(theta) sin(phi).*sin(theta) cos(phi) ];
+%=== All pointing the same way
+% beta_list=[ones(size(X(:))) zeros(size(X(:)))  zeros(size(X(:)))];
+%=== All pointing outward
+x_norm = vecnorm(x_list,2,2);
+beta_list = x_list;
+for i=1:length(x_norm)
+    if x_norm(i)~=0
+        beta_list(i,:) = beta_list(i,:)/x_norm(i);
+    else
+        theta = 2*pi*rand(1);
+        cosphi = rand(1)*2 - 1;
+        phi = acos(cosphi);
+        beta_list(i,:) = [sin(phi).*cos(theta), sin(phi).*sin(theta), cos(phi)];
+    end
+end
+%=== Setting random orientation
+% theta=2*pi*rand(size(X(:)));
+% cosphi=rand(size(X(:)))*2-1;
+% phi=acos(cosphi);
+% beta_list=[ sin(phi).*cos(theta) sin(phi).*sin(theta) cos(phi) ];
 
 x_store=zeros([size(x_list) ceil(Nt/nstore)]);
 beta_store=zeros([size(x_list) ceil(Nt/nstore)]);

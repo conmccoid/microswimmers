@@ -17,7 +17,7 @@ kappa=1.e3; % steric force strength
 tol=1*d; % tolerance for steric forces (likely to be the determining factor here)
 
 %% Varying distance
-dist_list = logspace(-1,4,100);
+dist_list = logspace(-1,2,100);
 for ind = 1:length(dist_list)
     dist = dist_list(ind); % distance between test particles
     dir1 = pi/4;
@@ -43,7 +43,7 @@ xlabel('Distance between agents')
 ylabel('Steric force magnitude')
 subplot(3,1,2)
 semilogx(dist_list, mag_us, 'r.--', dist_list, mag_uf, 'bo--', dist_list, mag_ur, 'm^--','linewidth',2)
-ylabel('Change in velocity')
+ylabel('Velocity')
 legend('Steric','Force doublets','Rotlets')
 subplot(3,1,1)
 semilogx(dist_list, mag_bs, 'r.--', dist_list, mag_bf, 'bo--', dist_list, mag_br, 'm^--','linewidth',2)
